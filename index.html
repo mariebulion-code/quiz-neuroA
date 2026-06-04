@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Diagnostic NeuroA</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #1D9E75;
+    --teal-light: #E1F5EE;
+    --teal-mid: #9FE1CB;
+    --teal-dark: #085041;
+    --teal-deep: #04342C;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --coral: #D85A30;
+    --coral-light: #FAECE7;
+    --ink: #1a1a18;
+    --ink-soft: #444441;
+    --ink-muted: #888780;
+    --ink-faint: #D3D1C7;
+    --bg: #FAFAF7;
+    --bg-card: #ffffff;
+    --border: rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* LAYOUT */
+  .shell {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 48px 0 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+  .header-tag {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 36px;
+    font-weight: 300;
+    line-height: 1.2;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+  .header h1 em { font-style: italic; color: var(--teal); }
+  .header-sub {
+    font-size: 15px;
+    color: var(--ink-soft);
+    max-width: 480px;
+    line-height: 1.6;
+  }
+
+  /* API KEY SCREEN */
+  .api-screen {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 32px;
+  }
+  .api-screen h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 300;
+    margin-bottom: 8px;
+  }
+  .api-screen p {
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+  .api-screen a { color: var(--teal); }
+  .api-input-row { display: flex; gap: 10px; }
+  .api-input-row input {
+    flex: 1;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: monospace;
+    background: var(--bg);
+    color: var(--ink);
+    outline: none;
+  }
+  .api-input-row input:focus { border-color: var(--teal); }
+  .btn-primary {
+    padding: 11px 22px;
+    background: var(--teal);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+  .btn-primary:hover { background: var(--teal-dark); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* PROGRESS */
+  .progress-wrap {
+    margin-bottom: 32px;
+  }
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .progress-axe {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--teal);
+  }
+  .progress-count {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  .progress-track {
+    height: 3px;
+    background: var(--ink-faint);
+    border-radius: 2px;
+  }
+  .progress-fill {
+    height: 3px;
+    background: var(--teal);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* AXE TITLE */
+  .axe-header {
+    margin-bottom: 32px;
+  }
+  .axe-num {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+  .axe-title {
+    font-family: 'Fraunces', serif;
+    font-size: 26px;
+    font-weight: 300;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .axe-title em { font-style: italic; color: var(--teal); }
+  .axe-desc {
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin-top: 6px;
+  }
+
+  /* QUESTIONS */
+  .question {
+    margin-bottom: 28px;
+    animation: fadeUp 0.3s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .q-label {
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+  .q-text {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .opt {
+    padding: 11px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-card);
+    font-size: 14px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.12s;
+    line-height: 1.45;
+  }
+  .opt:hover { border-color: var(--teal-mid); background: var(--teal-light); color: var(--teal-dark); }
+  .opt.selected { border-color: var(--teal); background: var(--teal-light); color: var(--teal-dark); font-weight: 500; }
+  .opt.selected::before { content: '✓ '; }
+
+  /* DIVIDER */
+  .q-divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+  /* PROJETS */
+  .projet-block {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .projet-block h3 {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 14px;
+    color: var(--ink);
+  }
+  .projet-field { margin-bottom: 12px; }
+  .projet-field label {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-bottom: 5px;
+    font-weight: 500;
+  }
+  .projet-field input, .projet-field select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    outline: none;
+  }
+  .projet-field input:focus, .projet-field select:focus { border-color: var(--teal); }
+  .projet-ressenti {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 5px;
+  }
+  .ressenti-btn {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    background: var(--bg);
+    color: var(--ink-soft);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.12s;
+  }
+  .ressenti-btn:hover { border-color: var(--teal-mid); }
+  .ressenti-btn.selected { background: var(--teal-light); border-color: var(--teal); color: var(--teal-dark); font-weight: 500; }
+  .add-projet-btn {
+    width: 100%;
+    padding: 11px;
+    border: 1px dashed var(--ink-faint);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 14px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.12s;
+    margin-bottom: 24px;
+  }
+  .add-projet-btn:hover { border-color: var(--teal); color: var(--teal); }
+
+  /* NAV BUTTONS */
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  .btn-back {
+    padding: 11px 20px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--ink-muted);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.12s;
+  }
+  .btn-back:hover { border-color: var(--ink-muted); color: var(--ink); }
+  .nav-info { font-size: 12px; color: var(--ink-muted); }
+
+  /* LOADING */
+  .loading-screen {
+    text-align: center;
+    padding: 60px 0;
+  }
+  .loading-screen h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 26px;
+    font-weight: 300;
+    margin-bottom: 12px;
+  }
+  .loading-screen p { font-size: 14px; color: var(--ink-muted); margin-bottom: 32px; }
+  .loader {
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--ink-faint);
+    border-top-color: var(--teal);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-steps { margin-top: 32px; text-align: left; max-width: 360px; margin-left: auto; margin-right: auto; }
+  .loading-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    font-size: 13px;
+    color: var(--ink-muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .loading-step.active { color: var(--teal); font-weight: 500; }
+  .loading-step.done { color: var(--ink-soft); }
+  .step-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-faint); flex-shrink: 0; }
+  .loading-step.active .step-dot { background: var(--teal); }
+  .loading-step.done .step-dot { background: var(--teal-dark); }
+
+  /* DIAGNOSTIC */
+  .diag-header {
+    padding: 40px 0 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+  .diag-tag {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 10px;
+  }
+  .diag-profil {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.35;
+    color: var(--ink);
+    border-left: 3px solid var(--teal);
+    padding-left: 20px;
+    margin-top: 16px;
+  }
+
+  .diag-section { margin-bottom: 40px; }
+  .diag-section-title {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .diag-section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .business-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+  }
+  .business-name {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 300;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .business-just { font-size: 14px; color: var(--ink-soft); line-height: 1.7; }
+
+  .niche-item {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .niche-item:last-child { border-bottom: none; }
+  .niche-theme { font-size: 15px; font-weight: 500; color: var(--ink); margin-bottom: 4px; }
+  .niche-produit {
+    font-size: 13px;
+    color: var(--teal-dark);
+    background: var(--teal-light);
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    margin-bottom: 6px;
+  }
+  .niche-why { font-size: 13px; color: var(--ink-muted); line-height: 1.6; }
+
+  .pas-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 10px 0;
+  }
+  .pas-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--teal-light);
+    color: var(--teal-dark);
+    font-size: 12px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .pas-text { font-size: 14px; color: var(--ink-soft); line-height: 1.6; }
+
+  .piege-item {
+    background: var(--amber-light);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+  }
+  .piege-title { font-size: 14px; font-weight: 500; color: var(--amber); margin-bottom: 5px; }
+  .piege-signal { font-size: 13px; color: #633806; line-height: 1.6; }
+
+  .dispersion-alert {
+    background: var(--coral-light);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    color: #4A1B0C;
+    line-height: 1.7;
+  }
+  .secteur-porteur {
+    background: var(--teal-light);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+  }
+  .secteur-porteur-title { font-size: 14px; font-weight: 500; color: var(--teal-dark); margin-bottom: 4px; }
+  .secteur-porteur-raison { font-size: 13px; color: var(--teal-dark); line-height: 1.6; opacity: 0.85; }
+
+  .projet-diag {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+  }
+  .projet-diag-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .projet-diag-nom { font-size: 14px; font-weight: 500; color: var(--ink); }
+  .verdict {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .verdict-continuer { background: var(--teal-light); color: var(--teal-dark); }
+  .verdict-ralentir { background: var(--amber-light); color: #633806; }
+  .verdict-transformer { background: #EEEDFE; color: #3C3489; }
+  .projet-diag-raison { font-size: 13px; color: var(--ink-muted); line-height: 1.6; }
+  .projet-diag-action {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--teal);
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+  }
+
+  .prioritaire-block {
+    background: var(--ink);
+    color: white;
+    border-radius: 12px;
+    padding: 24px;
+    margin-top: 24px;
+  }
+  .prioritaire-label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.5; margin-bottom: 8px; }
+  .prioritaire-projet { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 300; margin-bottom: 12px; }
+  .premier-mouvement { font-size: 15px; line-height: 1.6; opacity: 0.85; }
+
+  .error-block {
+    background: #FCEBEB;
+    border-radius: 10px;
+    padding: 16px 18px;
+    font-size: 14px;
+    color: #791F1F;
+    margin-top: 16px;
+    line-height: 1.6;
+  }
+
+  /* HIDDEN */
+  .screen { display: none; }
+  .screen.active { display: block; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="header">
+    <div class="header-tag">Quiz diagnostic</div>
+    <h1>Trouve ta direction<br><em>sans t'éparpiller</em></h1>
+    <p class="header-sub">42 questions pour identifier ce qui correspond vraiment à ton énergie, ton profil neuroA, et ta vie telle qu'elle est — pas telle qu'elle devrait être.</p>
+  </div>
+
+  <!-- SCREEN 0 : CLÉ API -->
+  <div class="screen active" id="screen-api">
+    <div class="api-screen">
+      <h2>Une dernière chose avant de commencer</h2>
+      <p>Ce quiz génère ton diagnostic grâce à l'IA. Pour fonctionner, il a besoin de ta clé API Anthropic.<br>Tu la trouves sur <a href="https://platform.anthropic.com/api-keys" target="_blank">platform.anthropic.com</a> → API Keys. Elle commence par <code>sk-ant-</code></p>
+      <div class="api-input-row">
+        <input type="password" id="apiKeyInput" placeholder="sk-ant-..." />
+        <button class="btn-primary" onclick="startQuiz()">Commencer →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN QUIZ -->
+  <div class="screen" id="screen-quiz">
+    <div class="progress-wrap">
+      <div class="progress-header">
+        <span class="progress-axe" id="prog-axe">Axe 1 — Énergie</span>
+        <span class="progress-count" id="prog-count">0 / 42</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div id="quiz-content"></div>
+  </div>
+
+  <!-- SCREEN LOADING -->
+  <div class="screen" id="screen-loading">
+    <div class="loading-screen">
+      <h2>Analyse en cours…</h2>
+      <p>Claude croise tes 42 réponses sur 9 axes.</p>
+      <div class="loader"></div>
+      <div class="loading-steps">
+        <div class="loading-step active" id="ls1"><div class="step-dot"></div>Lecture des patterns d'énergie</div>
+        <div class="loading-step" id="ls2"><div class="step-dot"></div>Analyse des projets déclarés</div>
+        <div class="loading-step" id="ls3"><div class="step-dot"></div>Croisement des 9 axes</div>
+        <div class="loading-step" id="ls4"><div class="step-dot"></div>Identification des contradictions</div>
+        <div class="loading-step" id="ls5"><div class="step-dot"></div>Rédaction du diagnostic</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN DIAGNOSTIC -->
+  <div class="screen" id="screen-diag">
+    <div id="diag-content"></div>
+  </div>
+
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const AXES = [
+  {
+    id: 'contexte',
+    titre: 'Contexte',
+    em: 'qui tu es',
+    desc: 'Deux questions de cadrage pour personnaliser le diagnostic.',
+    questions: [
+      {
+        id: 'formation',
+        texte: 'Ton niveau de formation le plus élevé ?',
+        opts: ['Autodidacte principalement','Bac ou équivalent','Bac+2 / Bac+3','Bac+4 / Bac+5 et plus']
+      },
+      {
+        id: 'rapport_etudes',
+        texte: 'Ton rapport à tes études ?',
+        opts: ['J\'ai adoré — stimulant intellectuellement','Mitigé — certaines choses oui, d\'autres non','Je les ai subies — trop rigide pour mon cerveau','Surtout en dehors du cadre scolaire — autodidacte']
+      }
+    ]
+  },
+  {
+    id: 'axe1',
+    titre: 'Énergie & contraintes',
+    em: 'comment tu fonctionnes vraiment',
+    desc: 'Comment ton corps et ton cerveau fonctionnent biologiquement.',
+    questions: [
+      { id: 'pannes', texte: 'À quelle fréquence tu tombes en panne d\'énergie au point de ne plus pouvoir travailler du tout ?', opts: ['Rarement — quelques fois par an','Parfois — 1 à 2 fois par mois','Souvent — plusieurs fois par semaine','Presque tout le temps — c\'est mon état de base'] },
+      { id: 'jours_op', texte: 'Sur une semaine normale, combien de jours tu te sens vraiment opérationnelle ?', opts: ['1 jour fiable maximum','2 à 3 jours fiables','4 à 5 jours selon les semaines','Je fonctionne de façon assez régulière'] },
+      { id: 'vampire', texte: 'Qu\'est-ce qui te vide le plus vite ?', opts: ['Les interactions sociales, même courtes','Les imprévus et les interruptions','Les tâches répétitives sans sens','Les décisions multiples en peu de temps'] },
+      { id: 'crise', texte: 'Quand tu traverses une surcharge, que fais-tu ?', opts: ['Je m\'isole complètement — coupure totale','Je réduis au minimum mais je continue','Je cherche du soutien autour de moi','Je n\'arrive pas vraiment à gérer, ça déborde'] },
+      { id: 'env', texte: 'Dans quel environnement tu travailles le mieux ?', opts: ['Silence total ou sons stables (nature, blanc)','Musique instrumentale ou ambiance douce','Peu importe l\'environnement si je suis dans le flow','J\'ai encore du mal à identifier ce qui me convient'] }
+    ]
+  },
+  {
+    id: 'axe2',
+    titre: 'Mode de création',
+    em: 'comment tu crées',
+    desc: 'La mécanique interne de ta créativité.',
+    questions: [
+      { id: 'ideation', texte: 'Comment tes idées arrivent le plus souvent ?', opts: ['En rafale, souvent au mauvais moment (douche, nuit, conduite)','Progressivement, quand je travaille sur un sujet','Sur commande quand je m\'y mets vraiment','Rarement d\'elles-mêmes, j\'ai besoin de stimulation externe'] },
+      { id: 'rythme', texte: 'Ton rythme de travail naturel ressemble à quoi ?', opts: ['Sprints intenses de 1 à 3h puis arrêt brutal','Régulier, 1 à 2h par jour sans pic ni creux','Long marathon de 6h+ quand je suis lancé·e','Très variable, impossible à prévoir'] },
+      { id: 'blocage_fin', texte: 'Ton plus gros blocage quand tu dois finaliser quelque chose ?', opts: ['Je tourne en boucle sur les détails, je n\'arrive pas à publier','Je perds l\'intérêt une fois que c\'est "assez bien compris"','Je ne sais pas par où commencer la mise en forme','La peur du jugement me paralyse à la dernière étape'] },
+      { id: 'fil', texte: 'Si tu regardes tous tes projets passés, quel est le fil conducteur ?', opts: ['Tout tourne autour d\'expliquer ou transmettre quelque chose','Je crée des systèmes, des outils, des structures','Je résous des problèmes concrets pour des gens précis','Pas de fil clair — les sujets sont très variés'] },
+      { id: 'mode_travail', texte: 'Tu travailles mieux comment ?', opts: ['En solo, sans deadline externe, à mon rythme','Avec une structure imposée et des échéances claires','En collaboration, avec quelqu\'un qui avance en parallèle','Par blocs courts très structurés, type pomodoro'] }
+    ]
+  },
+  {
+    id: 'axe3',
+    titre: 'Rapport à l\'argent',
+    em: 'vendre sans te trahir',
+    desc: 'Tes blocages psychologiques et ton modèle naturel.',
+    questions: [
+      { id: 'blocage_prix', texte: 'Ton blocage principal quand tu dois fixer un prix ?', opts: ['Je me sens illégitime à facturer cher','Je ne sais pas comment évaluer la valeur de ce que je fais','J\'ai peur que les gens trouvent ça trop cher et partent','Pas vraiment de blocage sur le prix'] },
+      { id: 'vente', texte: 'Quel mécanisme de vente tu supporterais sur la durée ?', opts: ['Page de vente écrite + paiement automatique, zéro contact','Email personnalisé à une liste que j\'ai construite','Bouche à oreille + recommandations','Appels de vente ou sessions découverte'] },
+      { id: 'modele', texte: 'Quel modèle économique te semble le plus naturel ?', opts: ['Créer une fois, vendre plusieurs fois — produit digital','Facturer mon temps à un tarif horaire ou journalier','Abonnement mensuel, revenu récurrent prévisible','Projet par projet, devis sur mesure'] },
+      { id: 'argent', texte: 'L\'argent pour toi c\'est avant tout ?', opts: ['Une sécurité — avoir assez pour ne pas stresser','Une mesure de la valeur de ce que je produis','Un moyen d\'avoir du temps libre','Un sujet anxiogène que je préfère ne pas trop regarder'] },
+      { id: 'objectif', texte: 'Ton objectif de revenu net mensuel pour te sentir stable ?', opts: ['Moins de 1000€ — je vis léger','Entre 1000 et 1500€','Entre 1500 et 2500€','Plus de 2500€'] }
+    ]
+  },
+  {
+    id: 'axe4',
+    titre: 'Pattern d\'échec',
+    em: 'ce qui tue tes projets',
+    desc: 'Les causes réelles d\'abandon — pas les raisons officielles.',
+    questions: [
+      { id: 'cause_echec', texte: 'La cause principale de mort de tes projets passés ?', opts: ['Surcharge cognitive — trop en même temps, puis abandon brutal','Perfectionnisme — jamais assez bien pour être publié','Perte d\'intérêt une fois que le défi intellectuel est résolu','Manque de temps ou contraintes externes'] },
+      { id: 'saboteur1', texte: 'Ton saboteur le plus récurrent ?', opts: ['Perfectionnisme paralysant','Dispersion sur trop de projets simultanés','Procrastination sur les tâches administratives ou techniques','Comparaison aux autres qui me décourage'] },
+      { id: 'saboteur2', texte: 'Et ton deuxième saboteur ?', opts: ['Besoin de tout comprendre avant de commencer','Peur du rejet ou du jugement public','Difficulté à déléguer ou demander de l\'aide','Manque de routine stable pour avancer'] },
+      { id: 'reaction', texte: 'Quand un projet échoue ou stagne, ta réaction instinctive ?', opts: ['Honte intense, je mets le projet sous silence pendant des semaines','Analyse froide de ce qui n\'a pas marché','Je rebondis vite sur une nouvelle idée','Je remets en question tout le projet, pas juste ce qui a bloqué'] },
+      { id: 'structure', texte: 'Quelle structure t\'aide le plus à avancer ?', opts: ['Une seule priorité claire à la fois','Une liste de tâches très découpées en petits blocs','Une deadline externe qui crée de la pression','Un espace de travail dédié sans distraction'] }
+    ]
+  },
+  {
+    id: 'axe5',
+    titre: 'Zone de flow',
+    em: 'ce qui t\'absorbe sans effort',
+    desc: 'Les activités où tu oublies l\'heure et le reste.',
+    questions: [
+      { id: 'flow_activite', texte: 'Quelle activité te fait perdre la notion du temps ?', opts: ['Structurer de l\'information, créer des frameworks, organiser','Écrire — articles, contenus, expliquer par écrit','Apprendre un nouveau sujet en profondeur','Créer visuellement — design, mise en page, illustration'] },
+      { id: 'bonnes_journees', texte: 'Tes meilleures journées ressemblent à quoi ?', opts: ['Je crée quelque chose de zéro sans interruption','Je résous un problème complexe qui me résistait','J\'aide quelqu\'un à débloquer quelque chose concrètement','J\'apprends quelque chose qui change ma façon de voir'] },
+      { id: 'sans_argent', texte: 'Si l\'argent n\'était pas une contrainte, tu ferais quoi ?', opts: ['Des ressources gratuites pour aider des gens comme moi','De la recherche ou de l\'exploration intellectuelle pure','Des projets créatifs sans obligation de résultat','Exactement ce que je fais déjà, juste sans stress financier'] },
+      { id: 'fastidieux', texte: 'Ce que les autres trouvent fastidieux mais pas toi ?', opts: ['Documenter, créer des process, écrire des guides détaillés','Lire des contenus longs et denses, synthétiser','Analyser des données, trouver des patterns','Répéter une explication jusqu\'à ce qu\'elle soit parfaite'] },
+      { id: 'competence', texte: 'Quand les gens font appel à toi spontanément, c\'est pour quoi ?', opts: ['Démêler quelque chose de compliqué et le rendre clair','Avoir un regard neuf sur un problème qu\'ils n\'arrivent pas à résoudre','Repérer ce qui cloche dans un projet ou une organisation','Trouver les bonnes questions à poser avant d\'agir'] }
+    ]
+  },
+  {
+    id: 'axe6',
+    titre: 'Rapport au client',
+    em: 'ton niveau d\'exposition supportable',
+    desc: 'Ce que tu peux vraiment tenir sur la durée — pas en théorie.',
+    questions: [
+      { id: 'contact', texte: 'Le niveau de contact client que tu supporterais vraiment sur la durée ?', opts: ['Zéro contact — livraison 100% automatisée','Email asynchrone uniquement, je réponds quand je veux','Quelques échanges écrits par projet, pas de régularité imposée','Je supporte le contact si c\'est ponctuel et préparé'] },
+      { id: 'visibilite', texte: 'Ton rapport à la visibilité publique ?', opts: ['J\'écris volontiers mais je ne montre pas mon visage','Je suis à l\'aise avec une visibilité modérée si je contrôle le format','La visibilité me pèse, je préfère rester dans l\'ombre','Prêt·e à être visible si le message compte vraiment'] },
+      { id: 'mecontents', texte: 'Quand un client est mécontent ou critique ton travail ?', opts: ['Rumination intense pendant plusieurs jours','Je prends la critique, j\'ajuste, je passe à autre chose','Je remets tout en question — le projet, ma légitimité, tout','Je m\'en veux d\'abord puis je relativise assez vite'] },
+      { id: 'eviter', texte: 'Le type de client que tu veux absolument éviter ?', opts: ['Ceux qui veulent du sur-mesure et de la réactivité immédiate','Ceux qui ne savent pas ce qu\'ils veulent et délèguent la réflexion','Ceux qui négocient les prix ou remettent en question la valeur','Ceux qui ont besoin d\'être rassurés en permanence'] },
+      { id: 'canal', texte: 'Le canal par lequel tu préfères toucher tes clients ?', opts: ['Contenu écrit long format — articles, newsletter','Réseaux sociaux avec un avatar ou une présence distancée','Référencement naturel — les gens me trouvent sans que j\'aille les chercher','Bouche à oreille dans une communauté ciblée'] }
+    ]
+  },
+  {
+    id: 'axe7',
+    titre: 'Ambition & vision',
+    em: 'ce que tu veux vraiment',
+    desc: 'Pas ce que tu penses devoir vouloir — ce qui te fait vraiment envie.',
+    questions: [
+      { id: 'vision_3ans', texte: 'Ton business idéal dans 3 ans ressemble à quoi ?', opts: ['Un catalogue de produits digitaux qui tourne seul','Une activité de conseil haut de gamme, peu de clients, tarifs élevés','Une communauté ou média autour d\'un sujet qui me passionne','Une combinaison de plusieurs sources de revenus passifs'] },
+      { id: 'impact', texte: 'L\'impact que tu veux avoir sur les gens qui achètent tes produits ?', opts: ['Qu\'ils se sentent moins seuls et plus compris','Qu\'ils gagnent du temps concret sur un problème précis','Qu\'ils changent leur façon de voir quelque chose d\'important','Qu\'ils passent à l\'action sur quelque chose qu\'ils repoussaient'] },
+      { id: 'reconnaissance', texte: 'La reconnaissance que tu veux vraiment ?', opts: ['Être une référence discrète — connue dans ma niche, pas célèbre','Être reconnu·e par mes pairs, pas forcément par le grand public','Avoir une audience fidèle même petite qui me lit vraiment','L\'indépendance suffit — la reconnaissance m\'importe peu'] },
+      { id: 'succes', texte: 'Ta définition personnelle du succès dans 2 ans ?', opts: ['Travailler 3 à 4h par jour depuis n\'importe où','Ne plus jamais avoir à prospecter ou démarcher','Avoir un revenu stable sans dépendre d\'un seul client','Avoir créé quelque chose dont je suis vraiment fier·e'] },
+      { id: 'peur', texte: 'Ta peur profonde par rapport à ce projet business ?', opts: ['Lancer et que personne n\'achète — la validation publique de l\'échec','Réussir à un niveau qui m\'oblige à gérer plus que je ne peux','M\'épuiser à construire quelque chose qui ne me ressemble finalement pas','Ne jamais vraiment me lancer et rester dans la réflexion indéfiniment'] }
+    ]
+  },
+  {
+    id: 'axe8',
+    titre: 'Temps & mode de vie',
+    em: 'le cadre réel',
+    desc: 'Les contraintes concrètes qui définissent ce qui est possible maintenant.',
+    questions: [
+      { id: 'heures', texte: 'Combien d\'heures tu as vraiment disponibles pour ton business par semaine ?', opts: ['Moins de 10h — contraintes lourdes en ce moment','Entre 10 et 20h les bonnes semaines','Entre 20 et 30h, je peux m\'y consacrer sérieusement','Plus de 30h — c\'est ma priorité principale'] },
+      { id: 'urgence', texte: 'Ton niveau d\'urgence financière réelle ?', opts: ['Urgente — j\'ai besoin de revenus dans moins de 3 mois','Réelle mais gérable — j\'ai 6 à 9 mois devant moi','Modérée — j\'ai une sécurité temporaire mais je veux anticiper','Faible — je peux me permettre de construire sans pression immédiate'] },
+      { id: 'style_vie', texte: 'Ton style de vie idéal dans 12 mois ?', opts: ['Camping-car ou vie nomade en Europe','Base fixe avec liberté de voyager ponctuellement','Chez moi, mais avec un rythme de travail totalement libéré','Je ne sais pas encore, la stabilité d\'abord'] },
+      { id: 'priorite', texte: 'Ta priorité réelle en ce moment : business ou qualité de vie ?', opts: ['La vie d\'abord — le business doit s\'adapter à mon énergie','Les deux en parallèle, je ne veux pas sacrifier l\'un pour l\'autre','Le business d\'abord — je fais une période d\'effort intense pour me libérer ensuite','Je n\'arrive pas à trancher, ça change selon les jours'] },
+      { id: 'autonomie', texte: 'Dans combien de temps tu veux que ton système tourne sans toi quotidiennement ?', opts: ['Dans 3 mois maximum','Dans 6 mois','Dans 9 à 12 mois','Je préfère construire solidement même si ça prend plus de temps'] }
+    ]
+  }
+];
+
+const RESSENTI_OPTS = [
+  { val: 'énergie et envie — ça coule', label: 'Énergie & envie' },
+  { val: 'intérêt mais je procrastine', label: 'Intérêt / procrastination' },
+  { val: 'obligation / culpabilité', label: 'Obligation' },
+  { val: 'épuisement — ça me pèse', label: 'Épuisement' },
+  { val: 'ambivalent — ça dépend des jours', label: 'Ambivalent' }
+];
+
+const SECTEURS = ['Contenu / formation','Coaching / accompagnement','Prestation de service (freelance)','Produit physique / artisanat','E-commerce / revente','Création artistique','Tech / outil / SaaS','Communauté / newsletter / média','Autre'];
+const STADES = ['Juste une idée','Recherches en cours','Début concret (compte, ébauche...)','Clients ou ventes déjà là','Actif mais ça stagne'];
+const TEMPS = ['Moins de 2h/sem','2 à 5h/sem','5 à 10h/sem','Plus de 10h/sem','Je ne sais pas'];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let apiKey = '';
+let currentAxe = 0;
+let answers = {};
+let projets = [{}];
+let totalAnswered = 0;
+
+const TOTAL_Q = AXES.reduce((s, a) => s + a.questions.length, 0) + 5; // +5 projets estimé
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+function startQuiz() {
+  apiKey = document.getElementById('apiKeyInput').value.trim();
+  if (!apiKey.startsWith('sk-ant-')) {
+    alert('La clé API doit commencer par sk-ant-');
+    return;
+  }
+  showScreen('screen-quiz');
+  renderAxe(0);
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ─── RENDER AXE ──────────────────────────────────────────────────────────────
+function renderAxe(idx) {
+  window.scrollTo({top: 0, behavior: "smooth"});
+  currentAxe = idx;
+  const axe = AXES[idx];
+  const isLast = idx === AXES.length - 1;
+
+  document.getElementById('prog-axe').textContent = axe.titre;
+  document.getElementById('prog-count').textContent = countAnswered() + ' / ' + TOTAL_Q;
+  document.getElementById('prog-fill').style.width = (countAnswered() / TOTAL_Q * 100) + '%';
+
+  let html = `
+    <div class="axe-header">
+      <div class="axe-num">Axe ${idx + 1} / ${AXES.length}</div>
+      <div class="axe-title">${axe.titre} — <em>${axe.em}</em></div>
+      <div class="axe-desc">${axe.desc}</div>
+    </div>`;
+
+  axe.questions.forEach((q, qi) => {
+    html += `<div class="question" style="animation-delay:${qi * 0.05}s">
+      <div class="q-label">Question ${qi + 1}</div>
+      <div class="q-text">${q.texte}</div>
+      <div class="options" data-qid="${q.id}">`;
+    q.opts.forEach((opt, oi) => {
+      const sel = answers[q.id] === opt ? ' selected' : '';
+      const axeIdx = currentAxe;
+      const qIdx = qi;
+      html += `<button class="opt${sel}" onclick="selectOptByIndex(this,${axeIdx},${qIdx},${oi})">
+        ${opt}</button>`;
+    });
+    html += `</div></div>`;
+    if (qi < axe.questions.length - 1) html += '<div class="q-divider"></div>';
+  });
+
+  // Bouton suivant / projets
+  const allAnswered = axe.questions.every(q => answers[q.id]);
+  html += `<div class="nav-row">`;
+  if (idx > 0) html += `<button class="btn-back" onclick="renderAxe(${idx - 1})">← Retour</button>`;
+  else html += `<span></span>`;
+  html += `<button class="btn-primary" id="btn-next" onclick="${isLast ? 'goToProjectes()' : `renderAxe(${idx + 1})`}" ${allAnswered ? '' : 'disabled'}>
+    ${isLast ? 'Mes projets →' : 'Axe suivant →'}
+  </button></div>`;
+
+  document.getElementById('quiz-content').innerHTML = html;
+}
+
+function selectOpt(btn, qid, val) {
+  const group = btn.closest('.options');
+  group.querySelectorAll('.opt').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  answers[qid] = val;
+  checkAxeComplete();
+}
+
+function selectOptByIndex(btn, axeIdx, qIdx, optIdx) {
+  const axe = AXES[axeIdx];
+  const q = axe.questions[qIdx];
+  const val = q.opts[optIdx];
+  const group = btn.closest(".options");
+  group.querySelectorAll(".opt").forEach(b => b.classList.remove("selected"));
+  btn.classList.add("selected");
+  answers[q.id] = val;
+  checkAxeComplete();
+}
+
+function checkAxeComplete() {
+  const axe = AXES[currentAxe];
+  const all = axe.questions.every(q => answers[q.id]);
+  const btn = document.getElementById('btn-next');
+  if (btn) btn.disabled = !all;
+  document.getElementById('prog-count').textContent = countAnswered() + ' / ' + TOTAL_Q;
+  document.getElementById('prog-fill').style.width = (countAnswered() / TOTAL_Q * 100) + '%';
+}
+
+function countAnswered() {
+  return Object.keys(answers).length;
+}
+
+// ─── PROJETS ─────────────────────────────────────────────────────────────────
+function goToProjectes() {
+  window.scrollTo({top: 0, behavior: "smooth"});
+  document.getElementById('prog-axe').textContent = 'Axe 9 — Tes projets';
+  renderProjets();
+}
+
+function renderProjets() {
+  window.scrollTo({top: 0, behavior: "smooth"});
+  let html = `
+    <div class="axe-header">
+      <div class="axe-num">Axe 9 / ${AXES.length}</div>
+      <div class="axe-title">Tes projets — <em>l\'inventaire honnête</em></div>
+      <div class="axe-desc">Actifs, en pause, ou juste dans ta tête. Maximum 5. Sois honnête sur comment tu te sens quand tu y penses.</div>
+    </div>`;
+
+  projets.forEach((p, i) => {
+    html += `<div class="projet-block">
+      <h3>Projet ${i + 1}</h3>
+      <div class="projet-field">
+        <label>Nom ou description courte</label>
+        <input type="text" value="${p.nom || ''}" placeholder="ex: Formation TDA, boutique Etsy..." oninput="updateProjet(${i},'nom',this.value)">
+      </div>
+      <div class="projet-field">
+        <label>Secteur</label>
+        <select onchange="updateProjet(${i},'secteur',this.value)">
+          <option value="">Choisir...</option>
+          ${SECTEURS.map(s => `<option ${p.secteur===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>
+      <div class="projet-field">
+        <label>Où en es-tu ?</label>
+        <select onchange="updateProjet(${i},'stade',this.value)">
+          <option value="">Choisir...</option>
+          ${STADES.map(s => `<option ${p.stade===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>
+      <div class="projet-field">
+        <label>Temps par semaine (réel ou estimé)</label>
+        <select onchange="updateProjet(${i},'temps',this.value)">
+          <option value="">Choisir...</option>
+          ${TEMPS.map(s => `<option ${p.temps===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>
+      <div class="projet-field">
+        <label>Comment tu te sens quand tu y penses ?</label>
+        <div class="projet-ressenti">
+          ${RESSENTI_OPTS.map(r => `<button class="ressenti-btn${p.ressenti===r.val?' selected':''}" onclick="selectRessenti(${i},'${r.val}',this)">${r.label}</button>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  });
+
+  if (projets.length < 5) {
+    html += `<button class="add-projet-btn" onclick="addProjet()">+ Ajouter un projet</button>`;
+  }
+
+  html += `<div class="nav-row">
+    <button class="btn-back" onclick="renderAxe(${AXES.length - 1})">← Retour</button>
+    <button class="btn-primary" onclick="genererDiagnostic()">Générer mon diagnostic →</button>
+  </div>`;
+
+  document.getElementById('quiz-content').innerHTML = html;
+}
+
+function updateProjet(i, key, val) {
+  projets[i][key] = val;
+}
+function selectRessenti(i, val, btn) {
+  projets[i].ressenti = val;
+  btn.closest('.projet-ressenti').querySelectorAll('.ressenti-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+function addProjet() {
+  projets.push({});
+  renderProjets();
+}
+
+// ─── DIAGNOSTIC ──────────────────────────────────────────────────────────────
+async function genererDiagnostic() {
+  showScreen('screen-loading');
+  animateLoadingSteps();
+
+  const quizData = buildQuizData();
+
+  const systemPrompt = `Tu es un diagnosticien business spécialisé dans les profils neuroatypiques.
+Tu analyses les réponses d'un quiz de 42 questions réparties sur 9 axes.
+Tu génères un diagnostic personnalisé, précis et actionnable.
+
+RÈGLES DE TON :
+- Tutoiement direct, adulte, jamais condescendant
+- Jamais de généralités — cite toujours les réponses spécifiques
+- Nomme les contradictions entre axes — c'est le plus utile
+- Pas de faux positif — si quelque chose ne tient pas, dis-le
+- Ton bienveillant mais honnête sur les projets à ralentir
+- Jamais de motivationnel vague
+- Zéro anglicisme
+
+RÈGLES D'ANALYSE :
+- Croiser SYSTÉMATIQUEMENT les 9 axes entre eux
+- Repérer les patterns : énergie déclarée vs temps investi
+- Détecter la dispersion (projets multiples + énergie limitée)
+- Identifier les saboteurs récurrents dans les projets listés
+- Prioriser par impact réel, pas par enthousiasme déclaré
+
+CONTRAINTES DE SORTIE :
+- Répondre UNIQUEMENT en JSON valide (aucun texte avant ou après)
+- Respecter exactement le schéma défini
+- Chaque champ texte : 2 à 5 phrases maximum
+- Les listes : 2 à 3 éléments maximum`;
+
+  const userPrompt = `Voici les réponses complètes au quiz diagnostic neuroA :
+
+${JSON.stringify(quizData, null, 2)}
+
+Génère le diagnostic complet en JSON avec exactement ce schéma :
+
+{
+  "profil_phrase": "string",
+  "type_business": {
+    "recommandation": "string",
+    "justification": "string"
+  },
+  "niches": [
+    { "theme": "string", "exemple_produit": "string", "pourquoi": "string" }
+  ],
+  "premiers_pas": ["string", "string", "string"],
+  "pieges_prioritaires": [
+    { "piege": "string", "signe_alerte": "string" }
+  ],
+  "diagnostic_projets": {
+    "synthese_dispersion": "string",
+    "secteur_porteur": { "secteur": "string", "raison": "string" },
+    "projets": [
+      {
+        "nom": "string",
+        "verdict": "continuer | ralentir | transformer",
+        "raison_courte": "string",
+        "prochaine_action": "string ou null"
+      }
+    ],
+    "projet_prioritaire": "string",
+    "premier_mouvement": "string"
+  }
+}`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 2000,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: userPrompt }]
+      })
+    });
+    const data = await resp.json();
+    if (data.error) throw new Error(data.error.message);
+    const raw = data.content.map(b => b.text || '').join('');
+    const match = raw.match(/\{[\s\S]*\}/);
+    if (!match) throw new Error('Réponse invalide de l\'API');
+    const diag = JSON.parse(match[0]);
+    showScreen('screen-diag');
+    renderDiagnostic(diag);
+  } catch(e) {
+    showScreen('screen-diag');
+    document.getElementById('diag-content').innerHTML = `
+      <div class="error-block">
+        <strong>Une erreur s'est produite :</strong> ${e.message}<br><br>
+        Vérifie ta clé API et réessaie. Si le problème persiste, recharge la page.
+      </div>
+      <div class="nav-row" style="margin-top:16px">
+        <button class="btn-back" onclick="showScreen('screen-quiz'); renderProjets()">← Retour</button>
+      </div>`;
+  }
+}
+
+function buildQuizData() {
+  const d = {};
+  AXES.forEach(axe => {
+    const obj = {};
+    axe.questions.forEach(q => { obj[q.id] = answers[q.id] || ''; });
+    d[axe.id] = obj;
+  });
+  d.projets = projets.filter(p => p.nom || p.secteur);
+  return d;
+}
+
+function animateLoadingSteps() {
+  const steps = ['ls1','ls2','ls3','ls4','ls5'];
+  steps.forEach((id, i) => {
+    setTimeout(() => {
+      if (i > 0) {
+        document.getElementById(steps[i-1]).classList.remove('active');
+        document.getElementById(steps[i-1]).classList.add('done');
+      }
+      document.getElementById(id).classList.add('active');
+    }, i * 800);
+  });
+}
+
+// ─── RENDER DIAGNOSTIC ───────────────────────────────────────────────────────
+function renderDiagnostic(d) {
+  const dp = d.diagnostic_projets || {};
+
+  const nichesHtml = (d.niches || []).map(n => `
+    <div class="niche-item">
+      <div class="niche-theme">${n.theme}</div>
+      <div class="niche-produit">${n.exemple_produit}</div>
+      <div class="niche-why">${n.pourquoi}</div>
+    </div>`).join('');
+
+  const pasHtml = (d.premiers_pas || []).map((p, i) => `
+    <div class="pas-item">
+      <div class="pas-num">${i+1}</div>
+      <div class="pas-text">${p}</div>
+    </div>`).join('');
+
+  const piegesHtml = (d.pieges_prioritaires || []).map(p => `
+    <div class="piege-item">
+      <div class="piege-title">${p.piege}</div>
+      <div class="piege-signal">${p.signe_alerte}</div>
+    </div>`).join('');
+
+  const verdictLabel = v => v === 'continuer' ? 'Continuer' : v === 'ralentir' ? 'Mettre en pause' : 'Transformer';
+  const verdictClass = v => v === 'continuer' ? 'verdict-continuer' : v === 'ralentir' ? 'verdict-ralentir' : 'verdict-transformer';
+
+  const projetsHtml = (dp.projets || []).map(p => `
+    <div class="projet-diag">
+      <div class="projet-diag-top">
+        <div class="projet-diag-nom">${p.nom}</div>
+        <span class="verdict ${verdictClass(p.verdict)}">${verdictLabel(p.verdict)}</span>
+      </div>
+      <div class="projet-diag-raison">${p.raison_courte}</div>
+      ${p.prochaine_action ? `<div class="projet-diag-action">→ ${p.prochaine_action}</div>` : ''}
+    </div>`).join('');
+
+  document.getElementById('diag-content').innerHTML = `
+    <div class="diag-header">
+      <div class="diag-tag">Ton diagnostic</div>
+      <div class="diag-profil">${d.profil_phrase}</div>
+    </div>
+
+    <div class="diag-section">
+      <div class="diag-section-title">Type de business recommandé</div>
+      <div class="business-card">
+        <div class="business-name">${d.type_business.recommandation}</div>
+        <div class="business-just">${d.type_business.justification}</div>
+      </div>
+    </div>
+
+    <div class="diag-section">
+      <div class="diag-section-title">Niches à explorer</div>
+      ${nichesHtml}
+    </div>
+
+    <div class="diag-section">
+      <div class="diag-section-title">Les 3 premiers pas</div>
+      ${pasHtml}
+    </div>
+
+    <div class="diag-section">
+      <div class="diag-section-title">Les 2 pièges prioritaires</div>
+      ${piegesHtml}
+    </div>
+
+    <div class="diag-section">
+      <div class="diag-section-title">Tes projets passés au filtre</div>
+      <div class="dispersion-alert">${dp.synthese_dispersion}</div>
+      <div class="secteur-porteur">
+        <div class="secteur-porteur-title">Secteur le plus porteur : ${dp.secteur_porteur?.secteur}</div>
+        <div class="secteur-porteur-raison">${dp.secteur_porteur?.raison}</div>
+      </div>
+      ${projetsHtml}
+      <div class="prioritaire-block">
+        <div class="prioritaire-label">Projet prioritaire maintenant</div>
+        <div class="prioritaire-projet">${dp.projet_prioritaire}</div>
+        <div class="premier-mouvement">${dp.premier_mouvement}</div>
+      </div>
+    </div>`;
+}
+</script>
+</body>
+</html>
